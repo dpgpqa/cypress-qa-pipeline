@@ -179,16 +179,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout source dashboard
-        uses: actions/checkout@v4
-        with:
-          path: src-dashboard
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Pull latest gh-pages
         run: git pull origin gh-pages || true
+      - name: Checkout source dashboard
+        uses: actions/checkout@v4
+        with:
+          path: src-dashboard
       - name: Sync updated index.html with CI metadata
         run: |
           cp src-dashboard/index.html index.html
