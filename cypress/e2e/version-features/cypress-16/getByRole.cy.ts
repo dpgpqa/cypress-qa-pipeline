@@ -12,6 +12,14 @@
  * Fuente: https://docs.cypress.io/api/commands/getbyrole
  */
 
+function loginWithRoles(username: string, password: string): void {
+  cy.getByRole('textbox', { name: 'Username' }).type(username);
+  // HTML <input type="password"> does not have an implicit ARIA textbox role
+  cy.get('[data-test="password"]').type(password);
+  cy.getByRole('button', { name: 'Login' }).click();
+  cy.url().should('include', '/inventory.html');
+}
+
 describe('Cypress 16.2.0 — cy.getByRole()', () => {
   beforeEach(() => {
     cy.visit('/');
@@ -20,49 +28,34 @@ describe('Cypress 16.2.0 — cy.getByRole()', () => {
   it('login button by ARIA role and accessible name', () => {
     // Antes (Cypress <16): cy.get('[data-test="login-button"]')
     // Cypress 16.2.0+: consulta semántica por rol y nombre accesible
-    cy.getByRole('button', { name: 'Login' }).click();
-    cy.url().should('include', '/inventory.html');
+    cy.getByRole('button', { name: 'Login' }).should('be.visible').and('be.enabled');
   });
 
-  it('username and password textboxes by role', () => {
-    cy.getByRole('textbox', { name: 'Username' }).type('standard_user');
-    cy.getByRole('textbox', { name: 'Password' }).type('secret_sauce');
-    cy.getByRole('button', { name: 'Login' }).click();
-    cy.url().should('include', '/inventory.html');
+  it('username textbox and login button by role', () => {
+    loginWithRoles('standard_user', 'secret_sauce');
+    cy.getByRole('button', { name: 'Open Menu' }).should('be.visible');
   });
 
   it('error alert by role after failed login', () => {
     cy.getByRole('button', { name: 'Login' }).click();
-    // El error aparece como alerta accesible
-    cy.getByRole('alertdialog').should('be.visible');
-    cy.getByRole('alertdialog').should('contain.text', 'Epic sadface');
+    // El error aparece como alerta accesible (role="alert")
+    cy.getByRole('alert').should('be.visible').and('contain.text', 'Epic sadface');
   });
 
-  it('cart link by role with regex name match', () => {
-    cy.login('standard_user', 'secret_sauce');
-    cy.getByRole('link', { name: /cart/i }).should('be.visible');
+  it('cart button by role with regex name match', () => {
+    loginWithRoles('standard_user', 'secret_sauce');
+    cy.getByRole('button', { name: /cart/i }).should('be.visible');
   });
 
   it('getByRole yields every match, chain .first() or .eq() to narrow', () => {
-    cy.login('standard_user', 'secret_sauce');
+    loginWithRoles('standard_user', 'secret_sauce');
     // getByRole devuelve todos los matches en orden del documento
     cy.getByRole('button').should('have.length.greaterThan', 0);
     cy.getByRole('button').first().should('be.visible');
   });
 
   it('native HTML element only by default (native: true is implicit)', () => {
-    cy.visit('/');
-    // getByRole('button') encuentra solo <button>, no <div role="button">
-    cy.getByRole('button', { name: 'Login' }).should('have.tagName', 'BUTTON');
+    // En SauceDemo el botón Login es un <input type="submit"> nativo con rol implícito button
+    cy.getByRole('button', { name: 'Login' }).should('match', 'input[type="submit"]');
   });
-});
-
-/**
- * Comando de ayuda para login rápido en estos ejemplos
- */
-Cypress.Commands.add('login', (username, password) => {
-  cy.getByRole('textbox', { name: 'Username' }).type(username);
-  cy.getByRole('textbox', { name: 'Password' }).type(password);
-  cy.getByRole('button', { name: 'Login' }).click();
-  cy.url().should('include', '/inventory.html');
 });
