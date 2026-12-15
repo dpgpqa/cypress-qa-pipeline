@@ -35,7 +35,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Run smoke tests
-        run: npx cypress run --spec "cypress/e2e/smoke/**/*.cy.ts" --browser chrome
+        run: npx cypress run --spec "cypress/e2e/smoke/**/*.cy.ts"
       - name: Upload videos (always)
         uses: actions/upload-artifact@v4
         if: always()
