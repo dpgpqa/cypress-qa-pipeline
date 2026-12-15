@@ -179,12 +179,25 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout source dashboard
+        uses: actions/checkout@v4
+        with:
+          path: src-dashboard
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Pull latest gh-pages
         run: git pull origin gh-pages || true
+      - name: Sync updated index.html with CI metadata
+        run: |
+          cp src-dashboard/index.html index.html
+          SHORT_SHA="${GITHUB_SHA::7}"
+          UPDATED_AT="$(date -u +"%Y-%m-%d %H:%M UTC")"
+          sed -i "s|__CI_RUN_ID__|${GITHUB_RUN_ID}|g" index.html
+          sed -i "s|__CI_COMMIT_SHA__|${SHORT_SHA}|g" index.html
+          sed -i "s|__CI_UPDATED_AT__|${UPDATED_AT}|g" index.html
+          rm -rf src-dashboard
       - name: Download smoke videos
         uses: actions/download-artifact@v4
         with:
@@ -247,10 +260,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add videos/ videos.json
+          git add index.html videos/ videos.json
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "feat: add test videos from CI run ${{ github.run_id }}"
+            git commit -m "feat: update dashboard and test videos from CI run ${{ github.run_id }}"
             git push origin gh-pages
           fi
