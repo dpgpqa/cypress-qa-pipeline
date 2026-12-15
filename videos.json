@@ -1,5 +1,7 @@
 {
   "smoke": [
+    {"name": "login.smoke.cy.ts-compressed.mp4", "path": "videos/smoke/login.smoke.cy.ts-compressed.mp4"}
+,
     {"name": "login.smoke.cy.ts.mp4", "path": "videos/smoke/login.smoke.cy.ts.mp4"}
   ]
 ,
